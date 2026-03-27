@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Parul University Campus Tour{% endblock %}</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .navbar {
+            background: #003399;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 45px;
+        }
+        .navbar .sitename {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .navbar .links a {
+            color: white;
+            margin-left: 15px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .navbar .links a:hover { text-decoration: underline; }
+        .navbar form { display: flex; gap: 5px; }
+        .navbar form input {
+            padding: 5px 8px;
+            font-size: 13px;
+            border: none;
+            border-radius: 3px;
+        }
+        .navbar form button {
+            padding: 5px 10px;
+            background: #ffcc00;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .msg-box {
+            background: #d4edda;
+            color: #155724;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+        .msg-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+        footer {
+            background: #003399;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <a href="/" class="sitename">🏫 PU Campus Tour</a>
+    <div class="links">
+        <a href="/">Map</a>
+        <a href="/search">Search</a>
+        {% if session.admin %}
+        <a href="/manage/buildings">Admin</a>
+        <a href="/logout">Logout</a>
+        {% else %}
+        <a href="/login">Admin Login</a>
+        {% endif %}
+    </div>
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search...">
+        <button type="submit">Go</button>
+    </form>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="msg-box">
+    {% for m in messages %}{{ m }}{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer>
+    Parul University Campus Tour &nbsp;|&nbsp; Made using Flask and MongoDB
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

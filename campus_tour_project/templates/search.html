@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Search - Campus Tour{% endblock %}
+
+{% block extra_css %}
+        .search-wrap { max-width: 800px; margin: 20px auto; }
+        .search-wrap h2 { color: #003399; font-size: 18px; margin-bottom: 15px; }
+        .search-box { display: flex; gap: 8px; margin-bottom: 10px; }
+        .search-box input {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        .search-box button {
+            padding: 8px 16px;
+            background: #003399;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .suggest-links { margin-bottom: 15px; }
+        .suggest-links a {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #003399;
+            padding: 3px 10px;
+            border-radius: 3px;
+            margin: 2px;
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .suggest-links a:hover { background: #c5cae9; }
+        .result-count { font-size: 13px; color: #555; margin-bottom: 12px; }
+        .result-item {
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .result-item a { color: #003399; font-weight: bold; font-size: 15px; text-decoration: none; }
+        .result-item a:hover { text-decoration: underline; }
+        .rdept { color: #777; font-size: 12px; margin-top: 3px; }
+        .rdesc { margin-top: 6px; color: #444; font-size: 13px; }
+        .rcat {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #3949ab;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-top: 5px;
+        }
+        .no-result { text-align: center; color: #777; padding: 30px; font-size: 14px; }
+{% endblock %}
+
+{% block content %}
+<div class="search-wrap">
+    <h2>Search Campus Buildings</h2>
+    <form class="search-box" action="/search" method="get">
+        <input type="text" name="q" placeholder="Type building name, department..." value="{{ query }}" autofocus>
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="suggest-links">
+        <a href="/search?q=hostel">Hostel</a>
+        <a href="/search?q=library">Library</a>
+        <a href="/search?q=food">Food</a>
+        <a href="/search?q=sports">Sports</a>
+        <a href="/search?q=engineering">Engineering</a>
+        <a href="/search?q=medical">Medical</a>
+        <a href="/search?q=tea">Tea</a>
+    </div>
+
+    {% if query %}
+    <div class="result-count">Found <strong>{{ count }}</strong> result(s) for "<strong>{{ query }}</strong>"</div>
+    {% if results %}
+        {% for b in results %}
+        <div class="result-item">
+            <a href="/building/{{ b.id }}">{{ b.name }}</a>
+            <div class="rdept">{{ b.department }}</div>
+            <div class="rdesc">{{ b.description[:120] }}...</div>
+            <span class="rcat">{{ b.category }}</span>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="no-result">No buildings found for "{{ query }}". Try a different keyword.</div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

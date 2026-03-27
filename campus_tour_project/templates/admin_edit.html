@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Building{% endblock %}
+
+{% block extra_css %}
+        .form-wrap { max-width: 700px; margin: 20px auto; background: white; padding: 20px; border: 1px solid #ccc; border-radius: 4px; }
+        .form-wrap h2 { color: #003399; margin-top: 0; font-size: 18px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 7px 10px; font-size: 13px; border: 1px solid #ccc; border-radius: 3px; box-sizing: border-box;
+        }
+        .form-group textarea { height: 90px; resize: vertical; }
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+        #pickmap { width: 100%; height: 200px; border: 1px solid #ccc; margin-bottom: 5px; }
+        .save-btn { background: #003399; color: white; border: none; padding: 8px 20px; font-size: 14px; border-radius: 3px; cursor: pointer; }
+        .cancel-link { margin-left: 12px; font-size: 13px; color: #003399; text-decoration: none; }
+{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+    <h2>Edit: {{ building.name }}</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Building Name</label>
+            <input type="text" name="name" required value="{{ building.name }}">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Department</label>
+                <input type="text" name="department" required value="{{ building.department }}">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select name="category">
+                    {% for cat in ['Academic','Administration','Amenity','Sports','Facility','Hostel','Nearby'] %}
+                    <option value="{{ cat }}" {% if building.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" required>{{ building.description }}</textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Floor</label>
+                <input type="text" name="floor" value="{{ building.floor or '' }}">
+            </div>
+            <div class="form-group">
+                <label>Timing</label>
+                <input type="text" name="timing" value="{{ building.timing or '' }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Click map to update location</label>
+            <div id="pickmap"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Latitude</label>
+                <input type="text" name="latitude" id="lat" value="{{ building.latitude }}" required>
+            </div>
+            <div class="form-group">
+                <label>Longitude</label>
+                <input type="text" name="longitude" id="lng" value="{{ building.longitude }}" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Tags (comma separated)</label>
+            <input type="text" name="tags" value="{{ building.tags_str }}">
+        </div>
+        <div class="form-group">
+            <label>Highlights (comma separated)</label>
+            <input type="text" name="highlights" value="{{ building.highlights_str }}">
+        </div>
+        <button class="save-btn" type="submit">Save Changes</button>
+        <a href="/manage/buildings" class="cancel-link">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var initLat = {{ building.latitude }};
+var initLng = {{ building.longitude }};
+var pmap = L.map('pickmap').setView([initLat, initLng], 17);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: 'OpenStreetMap' }).addTo(pmap);
+var pm = L.marker([initLat, initLng]).addTo(pmap);
+pmap.on('click', function(e) {
+    document.getElementById('lat').value = e.latlng.lat.toFixed(6);
+    document.getElementById('lng').value = e.latlng.lng.toFixed(6);
+    pm.setLatLng(e.latlng);
+});
+</script>
+{% endblock %}

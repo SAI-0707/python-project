@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ building.name }} - Campus Tour{% endblock %}
+
+{% block extra_css %}
+        .detail-wrap {
+            max-width: 900px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .detail-wrap h2 { color: #003399; margin-top: 0; }
+        .back-link { font-size: 13px; color: #003399; text-decoration: none; }
+        .info-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        .info-table td { padding: 8px 10px; border: 1px solid #ddd; }
+        .info-table td:first-child { background: #f0f0f0; font-weight: bold; width: 160px; }
+        .desc-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-left: 4px solid #003399;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        #minimap { width: 100%; height: 250px; margin-top: 20px; border: 1px solid #ccc; }
+        .tags-area { margin-top: 15px; font-size: 13px; }
+        .tag {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #3949ab;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin: 2px;
+        }
+        .highlights-list { margin-top: 10px; padding-left: 18px; font-size: 14px; }
+        .highlights-list li { margin-bottom: 4px; }
+        .related-section { margin-top: 25px; }
+        .related-section h3 { font-size: 15px; color: #003399; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        .related-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        .related-card {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #003399;
+            font-size: 13px;
+            background: #f9f9f9;
+        }
+        .related-card:hover { background: #e8eaf6; }
+{% endblock %}
+
+{% block content %}
+<div class="detail-wrap">
+    <a href="/" class="back-link">← Back to Map</a>
+    <h2>{{ building.name }}</h2>
+
+    <table class="info-table">
+        <tr><td>Department</td><td>{{ building.department }}</td></tr>
+        <tr><td>Category</td><td>{{ building.category }}</td></tr>
+        <tr><td>Floor</td><td>{{ building.floor or '-' }}</td></tr>
+        <tr><td>Timing</td><td>{{ building.timing or '-' }}</td></tr>
+        <tr><td>Latitude</td><td>{{ building.latitude }}</td></tr>
+        <tr><td>Longitude</td><td>{{ building.longitude }}</td></tr>
+    </table>
+
+    <div class="desc-box">{{ building.description }}</div>
+
+    {% if building.highlights %}
+    <div style="margin-top:15px;">
+        <strong style="font-size:14px;">Highlights:</strong>
+        <ul class="highlights-list">
+            {% for h in building.highlights %}<li>{{ h }}</li>{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if building.tags %}
+    <div class="tags-area">
+        <strong>Tags:</strong>
+        {% for t in building.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div id="minimap"></div>
+
+    {% if session.admin %}
+    <div style="margin-top:15px; font-size:13px;">
+        <a href="/manage/buildings/{{ building.id }}/edit" style="background:#003399; color:white; padding:5px 12px; text-decoration:none; border-radius:3px; margin-right:8px;">Edit</a>
+        <form action="/manage/buildings/{{ building.id }}/delete" method="POST" style="display:inline;" onsubmit="return confirm('Delete this building?')">
+            <button type="submit" style="background:#cc0000; color:white; padding:5px 12px; border:none; border-radius:3px; cursor:pointer;">Delete</button>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if related %}
+    <div class="related-section">
+        <h3>Other {{ building.category }} Locations</h3>
+        <div class="related-grid">
+            {% for r in related %}
+            <a href="/building/{{ r.id }}" class="related-card">{{ r.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var minimap = L.map('minimap').setView([{{ building.latitude }}, {{ building.longitude }}], 18);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: 'OpenStreetMap' }).addTo(minimap);
+L.marker([{{ building.latitude }}, {{ building.longitude }}]).addTo(minimap).bindPopup('{{ building.name }}').openPopup();
+</script>
+{% endblock %}

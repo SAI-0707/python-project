@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Campus Map - Parul University{% endblock %}
+
+{% block extra_css %}
+        #wrapper { display: flex; height: calc(100vh - 45px); }
+        #sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: white;
+            border-right: 1px solid #ccc;
+            overflow-y: auto;
+        }
+        #sidebar h3 {
+            background: #003399;
+            color: white;
+            margin: 0;
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+        .filter-area {
+            padding: 8px 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .filter-area label {
+            font-size: 12px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .filter-area select {
+            width: 100%;
+            padding: 4px;
+            font-size: 13px;
+            border: 1px solid #ccc;
+        }
+        .building-item {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .building-item:hover { background: #eef2ff; }
+        .bname { font-weight: bold; color: #003399; }
+        .bdept { color: #777; font-size: 12px; }
+        .bcat {
+            font-size: 11px;
+            background: #e8eaf6;
+            color: #3949ab;
+            padding: 1px 5px;
+            border-radius: 2px;
+        }
+        #map-wrap { flex: 1; position: relative; }
+        #map { width: 100%; height: 100%; }
+        #info-box {
+            display: none;
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 250px;
+            background: white;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            padding: 12px;
+            z-index: 999;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+            font-size: 13px;
+        }
+        #info-box h4 { margin: 0 0 6px 0; color: #003399; font-size: 14px; }
+        #info-box p { margin: 3px 0; color: #444; }
+        #info-box a.view-btn {
+            display: inline-block;
+            margin-top: 8px;
+            background: #003399;
+            color: white;
+            padding: 4px 10px;
+            text-decoration: none;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        #close-btn {
+            float: right;
+            cursor: pointer;
+            color: #999;
+            font-size: 15px;
+        }
+{% endblock %}
+
+{% block content %}
+<div id="wrapper">
+    <div id="sidebar">
+        <h3>Buildings List</h3>
+        <div class="filter-area">
+            <label>Filter by Category:</label>
+            <select id="catFilter" onchange="filterBuildings()">
+                <option value="all">All</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% for b in buildings %}
+        <div class="building-item" data-cat="{{ b.category }}" onclick="showBuilding('{{ b.id }}', {{ b.latitude }}, {{ b.longitude }})">
+            <div class="bname">{{ b.name }}</div>
+            <div class="bdept">{{ b.department }}</div>
+            <span class="bcat">{{ b.category }}</span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="map-wrap">
+        <div id="map"></div>
+        <div id="info-box">
+            <span id="close-btn" onclick="document.getElementById('info-box').style.display='none'">✕</span>
+            <h4 id="ib-name"></h4>
+            <p id="ib-dept"></p>
+            <p id="ib-desc"></p>
+            <p id="ib-floor"></p>
+            <p id="ib-time"></p>
+            <a class="view-btn" id="ib-link" href="#">View Details</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var buildings = {{ buildings | tojson }};
+
+var map = L.map('map', { center: [22.2900, 73.3638], zoom: 16 });
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: 'OpenStreetMap',
+    maxZoom: 19
+}).addTo(map);
+
+var markers = {};
+
+for (var i = 0; i < buildings.length; i++) {
+    var b = buildings[i];
+    var m = L.marker([b.latitude, b.longitude]).addTo(map);
+    m.bdata = b;
+    m.on('click', function() { openInfoBox(this.bdata); });
+    markers[b.id] = m;
+}
+
+function openInfoBox(b) {
+    document.getElementById('ib-name').innerText = b.name;
+    document.getElementById('ib-dept').innerText = 'Dept: ' + b.department;
+    document.getElementById('ib-desc').innerText = b.description.substring(0, 80) + '...';
+    document.getElementById('ib-floor').innerText = 'Floor: ' + (b.floor || '-');
+    document.getElementById('ib-time').innerText = 'Time: ' + (b.timing || '-');
+    document.getElementById('ib-link').href = '/building/' + b.id;
+    document.getElementById('info-box').style.display = 'block';
+}
+
+function showBuilding(id, lat, lng) {
+    map.setView([lat, lng], 18);
+    if (markers[id]) { openInfoBox(markers[id].bdata); }
+}
+
+function filterBuildings() {
+    var cat = document.getElementById('catFilter').value;
+    var items = document.querySelectorAll('.building-item');
+    for (var i = 0; i < items.length; i++) {
+        items[i].style.display = (cat === 'all' || items[i].dataset.cat === cat) ? '' : 'none';
+    }
+    for (var id in markers) {
+        var b = markers[id].bdata;
+        if (cat === 'all' || b.category === cat) {
+            if (!map.hasLayer(markers[id])) map.addLayer(markers[id]);
+        } else {
+            if (map.hasLayer(markers[id])) map.removeLayer(markers[id]);
+        }
+    }
+}
+</script>
+{% endblock %}

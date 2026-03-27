@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Buildings{% endblock %}
+
+{% block extra_css %}
+        .manage-wrap { max-width: 1000px; margin: 20px auto; }
+        .manage-wrap h2 { color: #003399; font-size: 18px; margin-bottom: 12px; }
+        .add-btn {
+            display: inline-block;
+            background: #003399;
+            color: white;
+            padding: 7px 15px;
+            text-decoration: none;
+            border-radius: 3px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        table { width: 100%; border-collapse: collapse; background: white; font-size: 13px; }
+        table th { background: #003399; color: white; padding: 8px 10px; text-align: left; }
+        table td { padding: 8px 10px; border-bottom: 1px solid #ddd; }
+        table tr:hover td { background: #f5f5f5; }
+        .action-links a { color: #003399; margin-right: 10px; font-size: 13px; text-decoration: none; }
+        .action-links a:hover { text-decoration: underline; }
+        .del-btn { background: none; border: none; color: #cc0000; cursor: pointer; font-size: 13px; padding: 0; }
+        .del-btn:hover { text-decoration: underline; }
+{% endblock %}
+
+{% block content %}
+<div class="manage-wrap">
+    <h2>Manage Buildings</h2>
+    <a href="/manage/buildings/add" class="add-btn">+ Add New Building</a>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Category</th>
+                <th>Timing</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in buildings %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ b.name }}</td>
+                <td>{{ b.department }}</td>
+                <td>{{ b.category }}</td>
+                <td>{{ b.timing or '-' }}</td>
+                <td class="action-links">
+                    <a href="/building/{{ b.id }}">View</a>
+                    <a href="/manage/buildings/{{ b.id }}/edit">Edit</a>
+                    <form action="/manage/buildings/{{ b.id }}/delete" method="POST" style="display:inline;" onsubmit="return confirm('Delete this building?')">
+                        <button class="del-btn" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
